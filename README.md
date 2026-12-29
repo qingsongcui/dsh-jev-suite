@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon-180.png" width="84" alt="dsh-jev-suite icon">
+</p>
+
 # dsh-jev-suite
 
 [English](#english) | [中文说明](#中文说明)

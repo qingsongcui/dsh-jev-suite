@@ -37,6 +37,7 @@
   "files": [
     "src",
     "dashboard-client",
+    "assets",
     "cordis.patch.yml",
     "README.md"
   ],

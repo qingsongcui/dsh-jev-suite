@@ -505,20 +505,21 @@ const CLIENT_JS = `
         '<div class="eff-num"><b>' + fmtNum(l.count) + '</b><span>' + pct(l.share, 1) + '</span></div></div>';
     }
     if (ef.total === 0) {
-      html += '<div class="empty">当前时间窗口内暂无该范围的思考档位路由记录</div>';
+      html += '<div class="empty">' + (state.lang === 'en' ? 'No routing decisions in this window' : '当前时间窗口内暂无该范围的思考档位路由记录') + '</div>';
     }
+    var isEn = state.lang === 'en';
     html += '<div class="chips">' +
-      '<span class="pill">轻档 minimal+low：<b style="color:var(--green)">' + pct(ef.lightShare) + '</b></span>' +
-      '<span class="pill">中档 medium：<b style="color:var(--accent)">' + pct(ef.mediumShare) + '</b></span>' +
-      '<span class="pill">高档 high：<b style="color:var(--violet)">' + pct(ef.highShare || 0) + '</b></span>' +
-      '<span class="pill">重档 xhigh+max：<b style="color:var(--amber)">' + pct(ef.heavyShare) + '</b></span>' +
-      '<span class="pill">平均净分 net：<b>' + (ef.avgNetScore == null ? '—' : ef.avgNetScore) + '</b></span>' +
-      '<span class="pill">回退 ' + fmtNum(ef.fallbackCount) + ' 个决策' + (ef.fallbackAttempts ? '（超时 ' + fmtNum(ef.fallbackAttempts) + ' 次）' : '') + '</span>' +
+      '<span class="pill">' + (isEn ? 'Light (minimal+low): ' : '轻档 minimal+low：') + '<b style="color:var(--green)">' + pct(ef.lightShare) + '</b></span>' +
+      '<span class="pill">' + (isEn ? 'Medium: ' : '中档 medium：') + '<b style="color:var(--accent)">' + pct(ef.mediumShare) + '</b></span>' +
+      '<span class="pill">' + (isEn ? 'High: ' : '高档 high：') + '<b style="color:var(--violet)">' + pct(ef.highShare || 0) + '</b></span>' +
+      '<span class="pill">' + (isEn ? 'Heavy (xhigh+max): ' : '重档 xhigh+max：') + '<b style="color:var(--amber)">' + pct(ef.heavyShare) + '</b></span>' +
+      '<span class="pill">' + (isEn ? 'Avg net score: ' : '平均净分 net：') + '<b>' + (ef.avgNetScore == null ? '—' : ef.avgNetScore) + '</b></span>' +
+      '<span class="pill">' + (isEn ? ('Fallbacks: ' + fmtNum(ef.fallbackCount) + (ef.fallbackAttempts ? ' (' + fmtNum(ef.fallbackAttempts) + ' timeouts)' : '')) : ('回退 ' + fmtNum(ef.fallbackCount) + ' 个决策' + (ef.fallbackAttempts ? '（超时 ' + fmtNum(ef.fallbackAttempts) + ' 次）' : ''))) + '</span>' +
       '</div>';
 
     var reasons = (ef.reasons || []).slice(0, 5);
     if (reasons.length > 0) {
-      html += '<div class="split-title">路由触发原因</div>';
+      html += '<div class="split-title">' + (isEn ? 'Routing Triggers' : '路由触发原因') + '</div>';
       for (var r = 0; r < reasons.length; r++) {
         var it = reasons[r];
         html += '<div class="hbar-row"><div class="hbar-label">' + esc(REASON_LABELS[it.reason] || it.reason) + '</div>' +
@@ -529,7 +530,7 @@ const CLIENT_JS = `
 
     var models = (ef.models || []).slice(0, 5);
     if (models.length > 0) {
-      html += '<div class="split-title">按模型分布 <span class="muted small">（左→右按 minimal→max 排列）</span></div>';
+      html += '<div class="split-title">' + (isEn ? 'By Model <span class="muted small">(left → right: minimal → max)</span>' : '按模型分布 <span class="muted small">（左→右按 minimal→max 排列）</span>') + '</div>';
       for (var m = 0; m < models.length; m++) {
         var mo = models[m];
         var stack = '';
@@ -540,17 +541,21 @@ const CLIENT_JS = `
         }
         html += '<div class="hbar-row"><div class="hbar-label mono" title="' + esc(mo.model) + '">' + esc(mo.model) + '</div>' +
           '<div style="flex:1;display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--track)">' + stack + '</div>' +
-          '<div class="hbar-val">' + fmtNum(mo.total) + ' 次</div></div>';
+          '<div class="hbar-val">' + fmtNum(mo.total) + (isEn ? 'x' : ' 次') + '</div></div>';
       }
     }
-    html += '<div class="small muted" style="margin-top:12px">范围说明：from=auto 共 ' + fmtNum(ef.autoOnlyDecisionTotal != null ? ef.autoOnlyDecisionTotal : ef.autoOnlyTotal) + ' 个决策 / ' + fmtNum(ef.autoOnlyTotal) + ' 次调用，非 auto 起始 ' + fmtNum(ef.nonAutoTotal) + ' 条（如手动切换档位后的修正）。决策 = 一条用户消息，同轮内多次模型调用沿用首个决策。' +
-      (ef.unlabeledModelCount ? ' 其中 ' + ef.unlabeledModelCount + ' 个决策的历史记录未带模型名。' : '') + '</div>';
+    html += '<div class="small muted" style="margin-top:12px">' + (isEn
+      ? ('Scope: ' + fmtNum(ef.autoOnlyDecisionTotal != null ? ef.autoOnlyDecisionTotal : ef.autoOnlyTotal) + ' auto decisions / ' + fmtNum(ef.autoOnlyTotal) + ' calls; non-auto: ' + fmtNum(ef.nonAutoTotal) + '. One decision = one user message.')
+      : ('范围说明：from=auto 共 ' + fmtNum(ef.autoOnlyDecisionTotal != null ? ef.autoOnlyDecisionTotal : ef.autoOnlyTotal) + ' 个决策 / ' + fmtNum(ef.autoOnlyTotal) + ' 次调用，非 auto 起始 ' + fmtNum(ef.nonAutoTotal) + ' 条。决策 = 一条用户消息。')) + '</div>';
     document.getElementById('effortBody').innerHTML = html;
-    document.getElementById('effortTotalBadge').innerHTML = '<span class="badge blue">共 ' + fmtNum(ef.total) + ' 个决策' + (ef.callTotal > ef.total ? ' · ' + fmtNum(ef.callTotal) + ' 次调用' : '') + '</span>';
+    document.getElementById('effortTotalBadge').innerHTML = '<span class="badge blue">' + (isEn
+      ? (fmtNum(ef.total) + ' decisions' + (ef.callTotal > ef.total ? ' · ' + fmtNum(ef.callTotal) + ' calls' : ''))
+      : ('共 ' + fmtNum(ef.total) + ' 个决策' + (ef.callTotal > ef.total ? ' · ' + fmtNum(ef.callTotal) + ' 次调用' : ''))) + '</span>';
   }
 
   function renderSpotlight(snap) {
     var sp = snap.spotlight || {};
+    var isEn = state.lang === 'en';
     var oTok = sp.originalTokensEst || 0;
     var tTok = sp.trimmedTokensEst || 0;
     var sTok = sp.savedTokensEst || 0;
@@ -559,19 +564,19 @@ const CLIENT_JS = `
     var sPct = oTok > 0 ? (sTok / oTok) * 100 : 0;
     var html = '';
     html += '<div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px">' +
-      funnelRow('原始输出 Token', fmtCompact(oTok), oPct, 'rgba(148,163,184,0.55)', '占原始 100%') +
-      funnelRow('裁剪后保留 Token', fmtCompact(tTok), tPct, '#60a5fa', '占原始 ' + pct(oTok > 0 ? tTok / oTok : 0)) +
-      funnelRow('成功节省 Token', fmtCompact(sTok), sPct, '#34d399', '节省率 ' + pct(sp.tokenSavingsRate)) +
+      funnelRow(isEn ? 'Original Output Tokens' : '原始输出 Token', fmtCompact(oTok), oPct, 'rgba(148,163,184,0.55)', isEn ? '100% raw' : '占原始 100%') +
+      funnelRow(isEn ? 'Kept After Trimming' : '裁剪后保留 Token', fmtCompact(tTok), tPct, '#60a5fa', (isEn ? 'Kept ' : '占原始 ') + pct(oTok > 0 ? tTok / oTok : 0)) +
+      funnelRow(isEn ? 'Saved Tokens' : '成功节省 Token', fmtCompact(sTok), sPct, '#34d399', (isEn ? 'Saved ' : '节省率 ') + pct(sp.tokenSavingsRate)) +
       '</div>';
     html += '<div class="chips" style="margin-top:0;margin-bottom:8px">' +
-      '<span class="pill">中位单次节省率 <b>' + pct(sp.medianTokenSavingsRate) + '</b></span>' +
-      '<span class="pill">单次最高省 <b>' + fmtNum(sp.maxSingleSavedTokens) + '</b> tok</span>' +
-      '<span class="pill">约省 <b>' + fmtNum(sp.savedChars) + '</b> 字符</span>' +
+      '<span class="pill">' + (isEn ? 'Median savings ' : '中位单次节省率 ') + '<b>' + pct(sp.medianTokenSavingsRate) + '</b></span>' +
+      '<span class="pill">' + (isEn ? 'Max single save ' : '单次最高省 ') + '<b>' + fmtNum(sp.maxSingleSavedTokens) + '</b> tok</span>' +
+      '<span class="pill">' + (isEn ? 'Chars saved ' : '约省 ') + '<b>' + fmtNum(sp.savedChars) + '</b>' + (isEn ? '' : ' 字符') + '</span>' +
       '</div>';
 
     var tools = sp.byTool || [];
     if (tools.length > 0) {
-      html += '<div class="split-title">按工具拆分</div><table class="table"><thead><tr><th>工具</th><th class="num">次数</th><th class="num">原始 tok</th><th class="num">节省 tok</th><th style="width:30%">节省率</th></tr></thead><tbody>';
+      html += '<div class="split-title">' + (isEn ? 'By Tool' : '按工具拆分') + '</div><table class="table"><thead><tr><th>' + (isEn ? 'Tool' : '工具') + '</th><th class="num">' + (isEn ? 'Trims' : '次数') + '</th><th class="num">' + (isEn ? 'Raw tok' : '原始 tok') + '</th><th class="num">' + (isEn ? 'Saved tok' : '节省 tok') + '</th><th style="width:30%">' + (isEn ? 'Savings' : '节省率') + '</th></tr></thead><tbody>';
       for (var i = 0; i < tools.length; i++) {
         var t = tools[i];
         html += '<tr><td class="mono">' + esc(t.toolName) + '</td><td class="num">' + t.count + '</td><td class="num">' + fmtCompact(t.originalTokensEst) + '</td><td class="num" style="color:var(--green);font-weight:600">' + fmtCompact(t.savedTokensEst) + '</td>' +
@@ -582,7 +587,7 @@ const CLIENT_JS = `
 
     var skips = sp.skipReasons || [];
     if (skips.length > 0) {
-      html += '<div class="split-title">跳过原因（已记录跳过 ' + fmtNum(sp.skippedLoggedCount) + ' 次）</div><div class="chips" style="margin-top:4px">';
+      html += '<div class="split-title">' + (isEn ? ('Skip Reasons (' + fmtNum(sp.skippedLoggedCount) + ' logged)') : ('跳过原因（已记录跳过 ' + fmtNum(sp.skippedLoggedCount) + ' 次）')) + '</div><div class="chips" style="margin-top:4px">';
       for (var j = 0; j < skips.slice(0, 8).length; j++) {
         var sk = skips[j];
         html += '<span class="pill">' + esc(SKIP_LABELS[sk.reason] || sk.reason) + ' · <b>' + sk.count + '</b></span>';
@@ -591,13 +596,13 @@ const CLIENT_JS = `
     }
 
     var cal = sp.calibration || {};
-    html += '<div class="small muted" style="margin-top:12px">数据精度：精确记录 <b style="color:var(--green)">' + (sp.exactCount || 0) + '</b> 条 · 配对推算 <b style="color:var(--accent)">' + (sp.inferredCount || 0) + '</b> 条 · 历史行数估算 <b style="color:var(--amber)">' + (sp.estimatedCount || 0) + '</b> 条。' +
-      '估算校准：' + (cal.charsPerLine || 56) + ' 字符/行，' + (cal.tokenPerChar || 0.26) + ' token/字符。' +
-      ' (行数未达 80 行且字符低于 3500 的正常输出不会触发裁判，也不产生跳过日志。)</div>';
+    html += '<div class="small muted" style="margin-top:12px">' + (isEn
+      ? ('Precision: <b style="color:var(--green)">' + (sp.exactCount || 0) + '</b> exact · <b style="color:var(--accent)">' + (sp.inferredCount || 0) + '</b> inferred · <b style="color:var(--amber)">' + (sp.estimatedCount || 0) + '</b> estimated (' + (cal.charsPerLine || 56) + ' chars/line, ' + (cal.tokenPerChar || 0.26) + ' tok/char).')
+      : ('数据精度：精确记录 <b style="color:var(--green)">' + (sp.exactCount || 0) + '</b> 条 · 配对推算 <b style="color:var(--accent)">' + (sp.inferredCount || 0) + '</b> 条 · 历史行数估算 <b style="color:var(--amber)">' + (sp.estimatedCount || 0) + '</b> 条（' + (cal.charsPerLine || 56) + ' 字符/行，' + (cal.tokenPerChar || 0.26) + ' token/字符）。')) + '</div>';
     document.getElementById('spotBody').innerHTML = html;
     document.getElementById('spotBadge').innerHTML = sp.hasEstimates
-      ? '<span class="badge amber">含估算</span>'
-      : '<span class="badge green">精确统计</span>';
+      ? '<span class="badge amber">' + (isEn ? 'Estimated' : '含估算') + '</span>'
+      : '<span class="badge green">' + (isEn ? 'Exact' : '精确统计') + '</span>';
   }
 
   function funnelRow(label, val, widthPct, color, rightText) {
@@ -619,12 +624,13 @@ const CLIENT_JS = `
       sumSaved += buckets[i].savedTokensEst || 0;
       sumCalls += buckets[i].judgeCalls || 0;
     }
+    var isEn = state.lang === 'en';
     document.getElementById('trendSummary').innerHTML =
-      '<span class="pill">区间节省 ~<b style="color:var(--green)">' + fmtNum(sumSaved) + '</b> tok</span>' +
-      '<span class="pill">裁判调用 <b>' + fmtNum(sumCalls) + '</b> 次</span>' +
-      '<span class="pill">粒度 ' + (tr.bucketMs >= 3600000 ? (tr.bucketMs / 3600000) + ' 小时' : (tr.bucketMs / 60000) + ' 分钟') + '</span>';
+      '<span class="pill">' + (isEn ? 'Saved ~' : '区间节省 ~') + '<b style="color:var(--green)">' + fmtNum(sumSaved) + '</b> tok</span>' +
+      '<span class="pill">' + (isEn ? 'Judge calls ' : '裁判调用 ') + '<b>' + fmtNum(sumCalls) + '</b>' + (isEn ? '' : ' 次') + '</span>' +
+      '<span class="pill">' + (isEn ? 'Bucket ' : '粒度 ') + (tr.bucketMs >= 3600000 ? (tr.bucketMs / 3600000) + (isEn ? 'h' : ' 小时') : (tr.bucketMs / 60000) + (isEn ? 'm' : ' 分钟')) + '</span>';
     if (buckets.length === 0) {
-      document.getElementById('trendSvg').innerHTML = '<div class="empty">暂无趋势数据</div>';
+      document.getElementById('trendSvg').innerHTML = '<div class="empty">' + (isEn ? 'No trend data in this window' : '暂无趋势数据') + '</div>';
       return;
     }
     var bw = iw / buckets.length;
@@ -704,18 +710,20 @@ const CLIENT_JS = `
         '<div class="mod-head"><div class="mod-name">' + esc(modLabel(m)) + '<span class="mod-id mono">' + esc(m) + '</span></div>' +
         '<button class="switch' + (on ? ' on' : '') + '" data-toggle="' + esc(m) + '" title="Toggle ' + esc(m) + '" aria-label="Toggle ' + esc(m) + '"></button></div>' +
         '<div class="mod-stats">' +
-          statCell(fmtNum(d.judgeCalls || 0), '裁判调用') +
-          statCell(fmtNum(d.actions || 0), '动作记录') +
-          statCell(fmtNum(d.cacheHits || 0), '缓存命中') +
-          statCell(pct(d.errors && d.judgeCalls ? d.errors / d.judgeCalls : 0, 0), '错误率') +
-          statCell((d.p50LatencyMs || 0) + 'ms', 'P50 延迟') +
-          statCell((d.p95LatencyMs || 0) + 'ms', 'P95 延迟') +
+          statCell(fmtNum(d.judgeCalls || 0), state.lang === 'en' ? 'Judge Calls' : '裁判调用') +
+          statCell(fmtNum(d.actions || 0), state.lang === 'en' ? 'Actions' : '动作记录') +
+          statCell(fmtNum(d.cacheHits || 0), state.lang === 'en' ? 'Cache Hits' : '缓存命中') +
+          statCell(pct(d.errors && d.judgeCalls ? d.errors / d.judgeCalls : 0, 0), state.lang === 'en' ? 'Error Rate' : '错误率') +
+          statCell((d.p50LatencyMs || 0) + 'ms', 'P50') +
+          statCell((d.p95LatencyMs || 0) + 'ms', 'P95') +
         '</div>';
       var hl = highlightHtml(m, d.highlights);
       if (hl) html += '<div class="mod-hl">' + hl + '</div>';
       var mem = d.memory;
       if (mem) {
-        html += '<div class="mod-mem">本进程实时计数（重启清零）：调用 ' + (mem.calls || 0) + ' · 动作 ' + (mem.actions || 0) + ' · 降级 ' + (mem.fallbacks || 0) + ' · 错误 ' + (mem.errors || 0) + '</div>';
+        html += '<div class="mod-mem">' + (state.lang === 'en'
+          ? ('In-process live counters: calls ' + (mem.calls || 0) + ' · actions ' + (mem.actions || 0) + ' · fallbacks ' + (mem.fallbacks || 0) + ' · errors ' + (mem.errors || 0))
+          : ('本进程实时计数（重启清零）：调用 ' + (mem.calls || 0) + ' · 动作 ' + (mem.actions || 0) + ' · 降级 ' + (mem.fallbacks || 0) + ' · 错误 ' + (mem.errors || 0))) + '</div>';
       }
       html += '</div>';
     }
@@ -729,9 +737,10 @@ const CLIENT_JS = `
   function renderJudgeAndRelay(snap) {
     var j = snap.judge || {};
     var r = snap.relay || {};
-    var html = '<div class="small muted" style="margin-bottom:8px">实际后端分布（非缓存成功+失败请求，按 backend 记录）：</div>';
+    var isEn = state.lang === 'en';
+    var html = '<div class="small muted" style="margin-bottom:8px">' + (isEn ? 'Actual backend distribution (non-cached requests):' : '实际后端分布（非缓存请求，按 backend 记录）：') + '</div>';
     var bs = j.backends || [];
-    if (bs.length === 0) html += '<div class="muted small">暂无后端分布记录</div>';
+    if (bs.length === 0) html += '<div class="muted small">' + (isEn ? 'No backend records in this window' : '暂无后端分布记录') + '</div>';
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
       html += '<div class="hbar-row"><div class="hbar-label mono">' + esc(b.backend) + '</div>' +
@@ -739,10 +748,10 @@ const CLIENT_JS = `
         '<div class="hbar-val">' + b.count + ' · ' + pct(b.share, 0) + '</div></div>';
     }
     html += '<div class="chips">' +
-      '<span class="pill">平均延迟 <b>' + (j.avgLatencyMs || 0) + 'ms</b></span>' +
-      '<span class="pill">最大延迟 <b>' + (j.maxLatencyMs || 0) + 'ms</b></span>' +
-      '<span class="pill">降级调用 <b>' + (j.fallbacks || 0) + '</b>（' + pct(j.fallbackRate || 0) + '）</span>' +
-      '<span class="pill">错误 <b>' + (j.errors || 0) + '</b>（' + pct(j.errorRate || 0) + '）</span>' +
+      '<span class="pill">' + (isEn ? 'Avg latency ' : '平均延迟 ') + '<b>' + (j.avgLatencyMs || 0) + 'ms</b></span>' +
+      '<span class="pill">' + (isEn ? 'Max latency ' : '最大延迟 ') + '<b>' + (j.maxLatencyMs || 0) + 'ms</b></span>' +
+      '<span class="pill">' + (isEn ? 'Fallbacks ' : '降级调用 ') + '<b>' + (j.fallbacks || 0) + '</b> (' + pct(j.fallbackRate || 0) + ')</span>' +
+      '<span class="pill">' + (isEn ? 'Errors ' : '错误 ') + '<b>' + (j.errors || 0) + '</b> (' + pct(j.errorRate || 0) + ')</span>' +
       '</div>';
     var d = r.data || {};
     var judges = (snap.settings && snap.settings.judges) || d.judges || [];
@@ -774,13 +783,13 @@ const CLIENT_JS = `
 
   function renderFooter(snap) {
     var a = snap.audit || {};
+    var isEn = state.lang === 'en';
     var sizeMB = ((a.sizeBytes || 0) / (1024 * 1024)).toFixed(2);
-    document.getElementById('footer').innerHTML =
-      '<div><b>审计日志：</b><span class="mono">' + esc(a.path || '—') + '</span> · 文件 ' + sizeMB + ' MB · 内存已加载 ' + fmtNum(a.loadedRecords) + ' 条 · 窗口内 ' + fmtNum(a.inWindowRecords) + ' 条 · 排除非本套件记录 ' + fmtNum(a.excludedNonSuite || 0) + ' 条' +
-      (a.parseErrors ? ' · <span style="color:var(--amber)">解析失败 ' + a.parseErrors + ' 行</span>' : '') +
-      (a.truncated ? ' · <span style="color:var(--amber)">日志过大，仅加载末尾 maxAuditBytes 部分</span>' : '') +
-      (a.earliestTs ? ' · 覆盖 ' + esc(timeHM(a.earliestTs)) + ' 至 ' + esc(timeHM(a.latestTs)) + '' : '') + '</div>' +
-      '<div><b>统计口径：</b>Token 数为本地启发式估算（CJK/全角约 1 token/字，其余非空白字符约 4 字符/token），用于观察相对裁剪增益而非账单结算；人民币金额按每条裁剪「当时所用模型」自己的输入单价（缓存未命中价）折算，模型不同单价不同，未配置单价的模型只计 Token 不计金额（可在 dashboard 配置 modelPricing 覆盖，内置官方价见 core/pricing.js），仅为量级参考；思考权重指数 minimal=0.5、low=1、medium=2、high=4、xhigh=8、max=16 同样为相对参考指标。本看板只读取本地审计日志与内存状态，<b>自身不发起任何模型调用、零额外费用</b>。</div>';
+    document.getElementById('footer').innerHTML = isEn
+      ? ('<div><b>Audit log:</b> <span class="mono">' + esc(a.path || '—') + '</span> · ' + sizeMB + ' MB · loaded ' + fmtNum(a.loadedRecords) + ' · in window ' + fmtNum(a.inWindowRecords) + '</div>' +
+        '<div><b>Methodology:</b> 100% local stats read from your audit log with zero extra model calls. Token counts are heuristic estimates; prices use your configured model rates or built-in defaults.</div>')
+      : ('<div><b>审计日志：</b><span class="mono">' + esc(a.path || '—') + '</span> · 文件 ' + sizeMB + ' MB · 内存已加载 ' + fmtNum(a.loadedRecords) + ' 条 · 窗口内 ' + fmtNum(a.inWindowRecords) + ' 条</div>' +
+        '<div><b>统计口径：</b>本看板只读取本地审计日志与内存状态，<b>自身不发起任何模型调用、零额外费用</b>。Token 数为本地启发式估算，金额按模型单价折算，仅供量级参考。</div>');
   }
 
   function renderAll(snap) {

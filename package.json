@@ -1,0 +1,58 @@
+{
+  "name": "dsh-jev-suite",
+  "version": "0.1.0",
+  "description": "Zero-dependency Decisions API (Jev-style) Cordis plugin suite for DeepSeek Harness: dynamic reasoning effort router, tool output spotlight trimming, guardrails, semantic_find, title drift detector, and bilingual ZH/EN gain dashboard with custom OpenAI-compatible judge & pricing settings.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qingsongcui/dsh-jev-suite.git"
+  },
+  "homepage": "https://github.com/qingsongcui/dsh-jev-suite#readme",
+  "bugs": {
+    "url": "https://github.com/qingsongcui/dsh-jev-suite/issues"
+  },
+  "type": "module",
+  "private": false,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core/index.js",
+    "./spotlight": "./src/spotlight/index.js",
+    "./pre-guard": "./src/pre-guard/index.js",
+    "./turn-gate": "./src/turn-gate/index.js",
+    "./parallel-guide": "./src/parallel-guide/index.js",
+    "./semantic-find": "./src/semantic-find/index.js",
+    "./title-drift": "./src/title-drift/index.js",
+    "./auto-effort": "./src/auto-effort/index.js",
+    "./retry-guard": "./src/retry-guard/index.js",
+    "./resume-guard": "./src/resume-guard/index.js",
+    "./compaction-guard": "./src/compaction-guard/index.js",
+    "./dashboard": "./src/dashboard/service.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "src",
+    "dashboard-client",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "jev",
+    "decisions-api"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

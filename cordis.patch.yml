@@ -1,0 +1,132 @@
+# dsh-jev-suite bundle patch layer
+# Disable built-in single-slot session title LLM providers so jev-title-drift owns the slot.
+- id: session-title-llm
+  disabled: true
+
+- id: optional-session-title-all-prompts
+  disabled: true
+
+- insert:
+    - id: jev-core
+      name: 'dsh-jev-suite/core'
+      config:
+        relayUrl: http://127.0.0.1:3777
+        defaultTimeoutMs: 8000
+
+    - id: jev-spotlight
+      name: 'dsh-jev-suite/spotlight'
+      config:
+        enabled: true
+        minLines: 80
+        minChars: 3500
+        headLines: 5
+        tailLines: 8
+        chunkLines: 15
+        threshold: 0.12
+        minSavingsRatio: 0.15
+        singleLineMinChars: 8000
+        timeoutMs: 8000
+
+    - id: jev-pre-guard
+      name: 'dsh-jev-suite/pre-guard'
+      config:
+        enabled: false
+        antiPattern: true
+        autoReviewAccel: true
+        denyThreshold: 0.80
+        timeoutMs: 4000
+
+    - id: jev-turn-gate
+      name: 'dsh-jev-suite/turn-gate'
+      config:
+        enabled: true
+        maxSteersPerTurn: 1
+        threshold: 0.78
+        timeoutMs: 6000
+
+    - id: jev-parallel-guide
+      name: 'dsh-jev-suite/parallel-guide'
+      config:
+        enabled: true
+        minPromptChars: 60
+        timeoutMs: 5000
+
+    - id: jev-semantic-find
+      name: 'dsh-jev-suite/semantic-find'
+      config:
+        enabled: true
+        maxFiles: 400
+        batchSize: 40
+        maxConcurrentBatches: 2
+        stage1MinScore: 0.25
+        stage1TopK: 15
+        minResultScore: 0.35
+        fallbackMinScore: 0.15
+        timeoutMs: 12000
+
+    - id: jev-title-drift
+      name: 'dsh-jev-suite/title-drift'
+      config:
+        enabled: true
+        refreshEvery: 3
+        keepThreshold: 0.55
+        targetWords: 5
+        targetCjkCharacters: 10
+        maxInputBytes: 4096
+        maxOutputTokens: 128
+        timeoutMs: 30000
+
+    - id: jev-auto-effort
+      name: 'dsh-jev-suite/auto-effort'
+      config:
+        enabled: true
+        timeoutMs: 3500
+        respectUiCeiling: true
+        lockSpecificEffort: true
+        decorateCatalog: true
+        uiAutoLabel: Auto（智能）
+
+    - id: jev-retry-guard
+      name: 'dsh-jev-suite/retry-guard'
+      config:
+        enabled: true
+        timeoutMs: 1500
+        maxChecksPerTurn: 2
+        blockThreshold: 0.85
+        retryThreshold: 0.30
+
+    - id: jev-resume-guard
+      name: 'dsh-jev-suite/resume-guard'
+      config:
+        enabled: true
+
+    - id: jev-compaction-guard
+      name: 'dsh-jev-suite/compaction-guard'
+      config:
+        enabled: true
+
+    # Bare package-root row: mounts the /jev-suite dashboard service on Host.
+    - id: jev-dashboard
+      name: 'dsh-jev-suite'
+      config:
+        enabled: true
+        routePath: /jev-suite
+        autoRefreshMs: 5000
+        # Per-model pricing overrides (per 1M tokens). You can also configure
+        # judge models, currency (CNY/USD), FX rate, and pricing visually in the
+        # Dashboard Settings panel (persisted to ~/.dsh/jev/settings.json).
+        # modelPricing:
+        #   deepseek/deepseek-chat:
+        #     currency: CNY
+        #     input: 2
+        #     cachedInput: 0.2
+        #     output: 8
+        #     cacheWrite: 2
+        todayUsage: true
+        todayUsageCacheMs: 30000
+
+    # Dedicated single-row client package boundary for dsh.client discovery:
+    # standalone package dsh-jev-suite-dashboard -> dashboard-client/, avoiding
+    # multi-source conflicts with the package's many subpath Loader rows above.
+    - id: jev-dashboard-ui
+      name: 'dsh-jev-suite-dashboard'

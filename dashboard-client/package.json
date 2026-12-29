@@ -1,0 +1,21 @@
+{
+  "name": "dsh-jev-suite-dashboard",
+  "version": "0.1.0",
+  "description": "Browser client half for dsh-jev-suite dashboard (conversation view tab, settings section, and bundle config card).",
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

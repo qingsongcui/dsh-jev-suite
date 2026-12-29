@@ -642,7 +642,7 @@ const CLIENT_JS = `
       var x = padL + j * bw + Math.max(1, bw * 0.12);
       var w = Math.max(2, bw * 0.76);
       var yb = padT + ih - bh;
-      out += '<rect x="' + x.toFixed(1) + '" y="' + yb.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(b.savedTokensEst > 0 ? 2 : 0, bh).toFixed(1) + '" rx="3" fill="#34d399" fill-opacity="0.75"><title>' + timeMD(b.ts) + '\n节省 ~' + fmtNum(b.savedTokensEst) + ' tok（裁剪 ' + b.trims + ' 次）\n裁判调用 ' + b.judgeCalls + ' 次</title></rect>';
+      out += '<rect x="' + x.toFixed(1) + '" y="' + yb.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(b.savedTokensEst > 0 ? 2 : 0, bh).toFixed(1) + '" rx="3" fill="#34d399" fill-opacity="0.75"><title>' + timeMD(b.ts) + ' | Saved ~' + fmtNum(b.savedTokensEst) + ' tok (' + b.trims + ' trims) | Judge ' + b.judgeCalls + '</title></rect>';
       var cx = padL + j * bw + bw / 2;
       var cy = padT + ih - (maxCalls > 0 ? (b.judgeCalls / maxCalls) * ih : 0);
       pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
